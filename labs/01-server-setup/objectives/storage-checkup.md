@@ -3,76 +3,62 @@
 
 ## Init
 
-This started with identifying that it wasn't the most optimal or smart idea at all to purchase refurbished 4TB SAS drives for suspiciously cheap. 
-
-So I needed to get an understanding on whether I had workable drives, or if my money went down the drain.
+Now that I have access to the iDRAC platform, I need to check if the hardware I got is actually usable and in workable condition. So there are a few values I will want to check
 
 
-## Starting the server
+## Checklist
 
-- First batch of new info, Servers have TWO PSU ports. 
-
-
-This is referred to as a Dual PSU system, and it's done following the philosophy of redundancy in order to mitigate risk of powering issues. Essentially, we have two PSUs to allow the server to continue operating (albeit sub-optimally) in case a single PSU fails, this allows for time to back-up files, or get the PSU working again and prevent damage from instantly occuring. 
+- Check if the drives are in Hardware RAID, or HBA mode
+- Check SMART Values
 
 
-So after finding another PSU cable, I was able to get the server properly running with both PSUs operating. 
+### Navigating iDRAC Platform
 
-
-
-## Immediate Issues
-
-So immediately I run into the problem of again being ill-informed, and in hindsight more research into what I was buying would have been the smarter move. 
-
-I learned that the server I bought does not have an HDMI or Display Port cable, but a VGA slot instead, which is the heuristic for most of these types of server towers. 
-
-- Issue No. 1: I don't have a VGA Cable or a converter available
-- Issue No. 2: A new VGA cable is like 40$ 
-
-
-
-Fuelled by the desire to not have to spend any more money, I look up online for solutions on how to run this headless. 
-
-
-## Baby Steps
-
-After doing some research, I found that my server, being a Dell Tower has a beautiful something known as the Integrated Dell Remote Access Controller: iDRAC
-
-
-iDRAC is a management platform provided by Dell to inspect and review the hardware smoothen the initial boot process of a Dell Server system. 
-
-
-Equipped with this knowledge, I promptly found the iDRAC port on the tower (which was an RJ45 Port) and connected it to my PC.
-
-
-## Issue No. 2
-
-After connecting the IDRAC port to my pc, I ran into the issue of needing to know what the iDRAC IP address was on the server in order to access the platform. Having connected to a windows PC, I move to the powershell and use `Get-NetIPInterface` in order to see the connections available. 
-
-<img width="1011" height="159" alt="ipInterface" src="https://github.com/user-attachments/assets/c54f570f-9842-4ca0-9bdc-834422047bff" />
-
-As I only have a single cable, obviously the one entry was the Ethernet Connection made to the Server. 
-
-Unfortunately, attempting to connect to the showcased IP didn't seem to work. I couldn't find the correct IP to run on my browser to access the iDRAC platform menu. 
-
-
-### Troubleshooting
-
-What I do is first run `Win+R` and open the `ncpa.cpl` menu to get a view on my current network connections.
-
-<img width="767" height="705" alt="image" src="https://github.com/user-attachments/assets/c8498bbb-c2dc-462a-8d2d-085dce49ccb4" />
-
-Through this menu, I tried to assign a static IP address instead of using DHCP, as I believed the issue to be an error in accessing the correct IP address
-
-<img width="389" height="442" alt="assign static" src="https://github.com/user-attachments/assets/0314eba1-b16b-4694-b069-21a6bbf6fd4a" />
-
-However even when trying to access the platform through this static IP, it wouldn't work.. So I figured I need to do the displeasing act of connecting the server directly to my ONT and trying to access the platform through that assigned IP.
-
-And that boring display was what actually got it to work.
-<img width="895" height="1108" alt="image" src="https://github.com/user-attachments/assets/af1fc218-9d0b-473c-aa7d-cb96781a7ed8" />
+The iDRAC platform was interesting, lots of information was provided on the health and working state of the server as of current
 
 
 
 
+#### Checking Storage
+After navigating to the _Storage_ section of the iDRAC platform page,  We are immediately able to see some preliminary summarized information on the status of the current storage setup
+<img width="1835" height="312" alt="image" src="https://github.com/user-attachments/assets/05b3d719-e365-4af6-ae71-17da2abeef33" />
+
+Seeing that Non-Raid is outlined for all three disks points to the fact that the controller is in HBA mod, and that we are operating with Non-Hardware configured disk drives.
+
+
+This gives us flexibility, as we are able to view and interact with each disk separately, however we will also need to configure RAID ourselves if that is our choice to do so. 
+
+
+Seeing that each corresponding disk had the properly recorded amount of allocated space also tells me I wasn't scammed when it came to the actual size of these disks as well, so this is also generally a pretty good sign
+
+
+### Diving Deeper
+
+
+At this point, we are able to see that the general health info diplayed by the iDRAC platform on the server shows that I am working with some relatively healthy drives, that are operating effectively and are not Hardware-Raid configured just like I wanted. All of these are generally pretty good signs, however I want to dig deeper to get some additional info on these drives. 
+
+To do so I will need to see the SMART value of each individual disk.
+
+
+### Checking SMART values
+
+#### What are SMART values?
+
+Smart values are the hardware recorded information on the health and status, as well as overall identifier information on the working state of a storage device (more specifically in HDDs and SSDs). They contain info like the amount of seconds of use each drive has (so how long each has been used for), as well as values in both percentage and raw format on teh amount of remaining life, any read error rates, or additionally relevant information on the wear and tear of these disks
+
+
+To access these values, I will need some sort of OS with an application or package manager that actually looks at this information, since it isn't available on the iDRAC platform. 
+
+Thankfully, iDRAC provides a Virtual Console, where I am able to virtually load an image and boot a live version of whatever linux distro I prefer. 
+(A live distro is a non-permanently inteded version of a normal distro that is designed to run without needing to actually be usb-booted or installed onto a host machine. This makes it useful as it can be used as a quick and temporary measure to access an OS if needed)
+
+I chose to boot in an Ubuntu live distro onto the iDRAC Virtual Media 
+
+<img width="723" height="515" alt="image" src="https://github.com/user-attachments/assets/7d55bb5d-9ae6-4ce6-94c8-5d79eabb30b5" />
+
+Here I am easily able to access the terminal and begin installing smartmontools to identify the smart info of the disks
+
+
+For security considerations, I won't display that info here, but thankfully all the data displayed showed that while these disks were used for an extended period of time (which is to be expected as these are refurbished), there are no issues with their working, and are fit to be used for the current setup. 
 
 
