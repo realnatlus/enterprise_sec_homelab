@@ -58,7 +58,13 @@ I chose to boot in an Ubuntu live distro onto the iDRAC Virtual Media
 
 Here I am easily able to access the terminal and begin installing smartmontools to identify the smart info of the disks
 
+| Drive | Observation | Interpretation |
+|---|---|---|
+| Intel SSD | 100% reported endurance | Encouraging, not a complete health guarantee |
+| Intel SSD | ~72,425 power-on hours | Extensive operating history |
+| HGST HDDs | ~4 years of reported power-on time each | Usage history, not remaining lifespan |
+| All three | No predictive failure reported | No current threshold-level failure indication |
 
-For security considerations, I won't display that info here, but thankfully all the data displayed showed that while these disks were used for an extended period of time (which is to be expected as these are refurbished), there are no issues with their working, and are fit to be used for the current setup. 
 
+This is an overview of the details that I found relevant when looking through them.
 
